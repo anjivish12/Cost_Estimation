@@ -1,0 +1,33 @@
+trigger: 
+- main
+
+pool: anjalipool
+
+variables:
+
+ WORKDIR: $(System.DefaultWorkingDirectory)\environment\dev
+
+stages:
+
+- stage: costestimate
+  displayName: Cost Stages
+  jobs:
+  - job: costing
+    displayName: cost Job
+    steps:
+    - task: TerraformTask@5
+      displayName: terraform init
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        workingDirectory: '$(WORKDIR)'
+        backendServiceArm: 'costcred'
+        backendAzureRmStorageAccountName: 'stg1234anji'
+        backendAzureRmContainerName: 'tfstate'
+        backendAzureRmKey: 'cost.tfstate'
+
+    - task: PowerShell@2
+      displayName: cost estimation
+      inputs:
+        targetType: 'inline'
+        script: infracost breakdown --path '$(WORKDIR)'
